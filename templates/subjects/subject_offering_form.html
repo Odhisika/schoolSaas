@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="bg-white border border-gray-200 rounded mb-6"><div class="px-6 py-4"><h1 class="text-2xl font-semibold text-gray-900">{{ title }}</h1></div></div>
+    <form method="post" class="bg-white border border-gray-200 rounded">
+        {% csrf_token %}
+        <div class="px-6 py-4 space-y-6">
+            {% if form.non_field_errors %}
+            <div class="rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Division</label>{{ form.division }}{% if form.division.errors %}<p class="mt-1 text-sm text-red-600">{{ form.division.errors.0 }}</p>{% endif %}</div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Grade Level</label>{{ form.grade_level }}{% if form.grade_level.errors %}<p class="mt-1 text-sm text-red-600">{{ form.grade_level.errors.0 }}</p>{% endif %}</div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Subject</label>{{ form.subject }}{% if form.subject.errors %}<p class="mt-1 text-sm text-red-600">{{ form.subject.errors.0 }}</p>{% endif %}</div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Academic Year</label>{{ form.academic_year }}{% if form.academic_year.errors %}<p class="mt-1 text-sm text-red-600">{{ form.academic_year.errors.0 }}</p>{% endif %}</div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Weekly Periods</label>{{ form.weekly_periods }}{% if form.weekly_periods.errors %}<p class="mt-1 text-sm text-red-600">{{ form.weekly_periods.errors.0 }}</p>{% endif %}</div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Display Order</label>{{ form.display_order }}{% if form.display_order.errors %}<p class="mt-1 text-sm text-red-600">{{ form.display_order.errors.0 }}</p>{% endif %}</div>
+            </div>
+            <div><label class="block text-sm font-medium text-gray-700 mb-1">Notes</label>{{ form.notes }}{% if form.notes.errors %}<p class="mt-1 text-sm text-red-600">{{ form.notes.errors.0 }}</p>{% endif %}</div>
+            <div class="flex flex-wrap gap-4">
+                <label class="flex items-center"><input type="checkbox" name="is_core" {% if form.is_core.value %}checked{% endif %} class="rounded mr-2">Core Offering</label>
+                <label class="flex items-center"><input type="checkbox" name="is_optional" {% if form.is_optional.value %}checked{% endif %} class="rounded mr-2">Optional Offering</label>
+                <label class="flex items-center"><input type="checkbox" name="is_active" {% if form.is_active.value %}checked{% endif %} class="rounded mr-2">Active</label>
+            </div>
+            {% if form.is_optional.errors %}<p class="text-sm text-red-600">{{ form.is_optional.errors.0 }}</p>{% endif %}
+        </div>
+        <div class="px-6 py-4 bg-gray-50 border-t flex justify-between">
+            <a href="{% url 'subjects:list' school_code=school_code %}" class="px-6 py-2 border border-gray-300 rounded text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</a>
+            <button type="submit" class="px-6 py-2 bg-emerald-600 text-white text-sm font-medium rounded hover:bg-emerald-700">Save</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

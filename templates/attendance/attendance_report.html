@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Attendance Report - {{ school_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+    <div class="bg-white border-b border-gray-200 px-6 py-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-semibold text-gray-900">Attendance Reports</h1>
+                <p class="mt-1 text-sm text-gray-500">Track attendance trends by class and date range</p>
+            </div>
+            <a href="/{{ school_code }}/attendance/mark/" class="px-4 py-2 border border-gray-300 rounded text-sm font-medium text-gray-700 hover:bg-gray-50">
+                Mark Attendance
+            </a>
+        </div>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-lg font-medium text-gray-900">Filters</h2>
+        </div>
+        <div class="px-6 py-4">
+            <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label for="class_id" class="block text-sm font-medium text-gray-700 mb-1">Class</label>
+                    <select name="class_id" id="class_id" class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500">
+                        <option value="">Select class</option>
+                        {% for class in classes %}
+                        <option value="{{ class.id }}" {% if selected_class and selected_class.id == class.id %}selected{% endif %}>{{ class.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="start_date" class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+                    <input type="date" name="start_date" id="start_date" value="{{ start_date }}" class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="end_date" class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+                    <input type="date" name="end_date" id="end_date" value="{{ end_date }}" class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="flex items-end">
+                    <button type="submit" class="w-full px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-700">Generate Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if selected_class %}
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+        <div class="bg-white border border-gray-200 rounded p-4">
+            <p class="text-sm text-gray-500">Present</p>
+            <p class="mt-2 text-2xl font-semibold text-green-600">{{ summary.present }}</p>
+        </div>
+        <div class="bg-white border border-gray-200 rounded p-4">
+            <p class="text-sm text-gray-500">Absent</p>
+            <p class="mt-2 text-2xl font-semibold text-red-600">{{ summary.absent }}</p>
+        </div>
+        <div class="bg-white border border-gray-200 rounded p-4">
+            <p class="text-sm text-gray-500">Late</p>
+            <p class="mt-2 text-2xl font-semibold text-yellow-600">{{ summary.late }}</p>
+        </div>
+        <div class="bg-white border border-gray-200 rounded p-4">
+            <p class="text-sm text-gray-500">Excused</p>
+            <p class="mt-2 text-2xl font-semibold text-blue-600">{{ summary.excused }}</p>
+        </div>
+        <div class="bg-white border border-gray-200 rounded p-4">
+            <p class="text-sm text-gray-500">Attendance Rate</p>
+            <p class="mt-2 text-2xl font-semibold text-gray-900">{{ summary.attendance_rate }}%</p>
+        </div>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-lg font-medium text-gray-900">{{ selected_class.name }} report</h2>
+            <p class="mt-1 text-sm text-gray-500">{{ start_date }} to {{ end_date }}</p>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
+                        <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Present</th>
+                        <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Absent</th>
+                        <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Late</th>
+                        <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Excused</th>
+                        <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                        <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Rate</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for row in attendance_data %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">{{ row.student.get_full_name }}</div>
+                            <div class="text-xs text-gray-500">{{ row.student.student_id }}</div>
+                        </td>
+                        <td class="px-6 py-4 text-center text-sm text-green-700">{{ row.present }}</td>
+                        <td class="px-6 py-4 text-center text-sm text-red-700">{{ row.absent }}</td>
+                        <td class="px-6 py-4 text-center text-sm text-yellow-700">{{ row.late }}</td>
+                        <td class="px-6 py-4 text-center text-sm text-blue-700">{{ row.excused }}</td>
+                        <td class="px-6 py-4 text-center text-sm text-gray-700">{{ row.total }}</td>
+                        <td class="px-6 py-4 text-center">
+                            <span class="px-2 py-1 text-xs font-semibold rounded {% if row.percentage >= 75 %}bg-green-100 text-green-800{% elif row.percentage >= 50 %}bg-yellow-100 text-yellow-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                {{ row.percentage|floatformat:1 }}%
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="px-6 py-12 text-center text-sm text-gray-500">No attendance records found for the selected filters.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="bg-white border border-gray-200 rounded px-6 py-12 text-center">
+        <h3 class="text-sm font-medium text-gray-900">Select a class</h3>
+        <p class="mt-1 text-sm text-gray-500">Choose a class and date range to generate an attendance report.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

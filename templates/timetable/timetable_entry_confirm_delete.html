@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Timetable Entry - {{ school_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white border border-red-200 rounded">
+        <div class="px-6 py-4 border-b border-red-200 bg-red-50">
+            <h2 class="text-lg font-medium text-red-900">Delete Timetable Entry</h2>
+        </div>
+        <div class="p-6">
+            <p class="text-gray-700 mb-4">
+                Are you sure you want to delete the entry for <strong>{{ entry.subject.name }}</strong> 
+                on {{ entry.get_day_display }} (Period {{ entry.period_number }})?
+            </p>
+            <p class="text-sm text-gray-500 mb-6">This action cannot be undone.</p>
+            
+            <form method="POST">
+                {% csrf_token %}
+                <div class="flex justify-end gap-3">
+                    <a href="{% url 'timetable:overview' school_code=school_code class_id=entry.class_assigned.id %}" 
+                       class="px-4 py-2 border border-gray-300 rounded text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        Cancel
+                    </a>
+                    <button type="submit" class="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded hover:bg-red-700">
+                        Delete Entry
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

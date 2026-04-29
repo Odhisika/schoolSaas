@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}Timetable - {{ school_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <h1 class="text-2xl font-semibold text-gray-900">Class Timetable</h1>
+            <p class="mt-1 text-sm text-gray-500">View and manage class timetables</p>
+        </div>
+        {% if user.is_school_admin_role %}
+        <div class="flex gap-2">
+            <a href="{% url 'timetable:template_list' school_code=school_code %}" class="px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded hover:bg-gray-700">
+                <i class="fas fa-magic mr-2"></i>Templates
+            </a>
+            <a href="{% url 'timetable:timeslot_list' school_code=school_code %}" class="px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded hover:bg-gray-700">
+                <i class="fas fa-clock mr-2"></i>Time Slots
+            </a>
+            {% if selected_class %}
+            <a href="{% url 'timetable:entry_create' school_code=school_code %}?class_id={{ selected_class.id }}" class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-700">
+                <i class="fas fa-plus mr-2"></i>Add Entry
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Class Selector -->
+    <div class="bg-white border border-gray-200 rounded mb-6">
+        <div class="px-6 py-4">
+            <form method="GET" class="flex items-center gap-4">
+                <label class="text-sm font-medium text-gray-700">Select Class:</label>
+                <select name="class_id" onchange="this.form.submit()" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg">
+                    <option value="">-- Select a class --</option>
+                    {% for class in classes %}
+                    <option value="{{ class.id }}" {% if selected_class and selected_class.id == class.id %}selected{% endif %}>
+                        {{ class.name }} ({{ class.division.name }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+    </div>
+
+    {% if selected_class %}
+    <!-- Timetable Grid -->
+    <div class="bg-white border border-gray-200 rounded overflow-x-auto mb-6">
+        <div class="p-4">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">{{ selected_class.name }} Timetable</h3>
+            
+            <table class="w-full border-collapse">
+                <thead>
+                    <tr class="bg-gray-800 text-white">
+                        <th class="p-2 text-left text-sm">Period</th>
+                        <th class="p-2 text-left text-sm">Monday</th>
+                        <th class="p-2 text-left text-sm">Tuesday</th>
+                        <th class="p-2 text-left text-sm">Wednesday</th>
+                        <th class="p-2 text-left text-sm">Thursday</th>
+                        <th class="p-2 text-left text-sm">Friday</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for period in "12345"|make_list %}
+                    <tr class="border-b">
+                        <td class="p-2 font-medium text-gray-700 bg-gray-50">Period {{ period }}</td>
+                        {% for day_value, day_name in day_choices %}
+                        <td class="p-2" style="min-width: 150px;">
+                            {% for entry in entries %}
+                                {% if entry.day == day_value and entry.period_number == period|add:0 %}
+                                <div class="bg-blue-100 border border-blue-300 rounded p-2 mb-1">
+                                    <div class="font-medium text-blue-900 text-sm">{{ entry.subject.name }}</div>
+                                    {% if entry.teacher %}
+                                    <div class="text-xs text-gray-600">{{ entry.teacher.get_full_name }}</div>
+                                    {% endif %}
+                                    {% if entry.time_slot %}
+                                    <div class="text-xs text-gray-500">{{ entry.time_slot.time_range }}</div>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Entry List -->
+    <div class="mt-6 bg-white border border-gray-200 rounded">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-medium text-gray-900">All Entries</h3>
+        </div>
+        <div class="divide-y divide-gray-200">
+            {% for entry in entries %}
+            <div class="px-6 py-3 flex items-center justify-between">
+                <div>
+                    <span class="font-medium text-gray-900">{{ entry.subject.name }}</span>
+                    <span class="ml-2 text-sm text-gray-500">{{ entry.get_day_display }} - Period {{ entry.period_number }}</span>
+                    {% if entry.teacher %}
+                    <span class="ml-2 text-sm text-gray-600">{{ entry.teacher.get_full_name }}</span>
+                    {% endif %}
+                </div>
+                {% if user.is_school_admin_role %}
+                <form method="POST" action="{% url 'timetable:entry_delete' school_code=school_code entry_id=entry.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="text-red-600 hover:text-red-800 text-sm" onclick="return confirm('Delete this entry?')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div class="px-6 py-8 text-center text-gray-500">
+                No timetable entries yet. Add entries to build the timetable.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-12 text-gray-500">
+        <i class="fas fa-table text-4xl mb-4"></i>
+        <p>Select a class to view its timetable</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+runtime: python311
+entrypoint: gunicorn -b :$PORT config.wsgi:application
+
+env_variables:
+  DJANGO_SETTINGS_MODULE: 'config.settings.production'
+
+handlers:
+- url: /static
+  static_dir: staticfiles/
+  secure: always
+
+- url: /media
+  static_dir: media/
+  secure: always
+
+- url: /.*
+  script: auto
+  secure: always
+
+automatic_scaling:
+  target_cpu_utilization: 0.65
+  min_instances: 1
+  max_instances: 10

@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}System Settings - {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-800">System Settings</h1>
+        <p class="text-sm text-gray-500">Persisted platform configuration for the super admin workspace</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="md:col-span-1">
+            <nav class="space-y-1 bg-white rounded-lg shadow p-2">
+                <a href="{% url 'super_admin:settings' %}?section=general"
+                    class="block px-4 py-3 text-sm font-medium rounded-md {% if active_section == 'general' %}bg-blue-50 text-blue-700{% else %}text-gray-700 hover:bg-gray-50{% endif %}">
+                    <i class="fas fa-cog mr-3"></i> General Settings
+                </a>
+                <a href="{% url 'super_admin:settings' %}?section=communication"
+                    class="block px-4 py-3 text-sm font-medium rounded-md {% if active_section == 'communication' %}bg-blue-50 text-blue-700{% else %}text-gray-700 hover:bg-gray-50{% endif %}">
+                    <i class="fas fa-envelope mr-3"></i> Email & SMS
+                </a>
+                <a href="{% url 'super_admin:settings' %}?section=storage"
+                    class="block px-4 py-3 text-sm font-medium rounded-md {% if active_section == 'storage' %}bg-blue-50 text-blue-700{% else %}text-gray-700 hover:bg-gray-50{% endif %}">
+                    <i class="fas fa-database mr-3"></i> Backup & Storage
+                </a>
+                <hr class="my-2">
+                <a href="/admin/" class="block px-4 py-3 text-sm font-medium text-red-600 hover:bg-red-50 rounded-md">
+                    <i class="fas fa-terminal mr-3"></i> Advanced Admin Panel
+                </a>
+            </nav>
+        </div>
+
+        <div class="md:col-span-2 space-y-6">
+            <div class="bg-white rounded-lg shadow overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h2 class="text-lg font-bold text-gray-800">
+                        {% if active_section == 'general' %}General Configuration{% elif active_section == 'communication' %}Email & SMS{% else %}Backup & Storage{% endif %}
+                    </h2>
+                </div>
+                <form method="post" class="p-6 space-y-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="section" value="{{ active_section }}">
+
+                    {% if active_section == 'general' %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Application Name</label>
+                            {{ settings_form.app_name }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Timezone</label>
+                            {{ settings_form.system_timezone }}
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Support Email</label>
+                        {{ settings_form.support_email }}
+                    </div>
+                    <div class="flex items-center">
+                        {{ settings_form.allow_school_registrations }}
+                        <label for="{{ settings_form.allow_school_registrations.id_for_label }}" class="ml-2 block text-sm text-gray-900">
+                            Enable new school registrations
+                        </label>
+                    </div>
+                    {% elif active_section == 'communication' %}
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Default Sender Email</label>
+                        {{ settings_form.default_from_email }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">SMS Sender ID</label>
+                        {{ settings_form.sms_sender_id }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Maintenance Message</label>
+                        {{ settings_form.maintenance_message }}
+                    </div>
+                    {% else %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Backup Retention Days</label>
+                            {{ settings_form.backup_retention_days }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Storage Limit (MB)</label>
+                            {{ settings_form.storage_limit_mb }}
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-500">These values are saved centrally and can be used by future backup jobs and storage enforcement.</p>
+                    {% endif %}
+
+                    <div class="px-0 pt-4 flex justify-end">
+                        <button type="submit"
+                            class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-red-50 border border-red-200 rounded-lg p-6">
+                <div class="flex">
+                    <div class="flex-shrink-0 text-red-500">
+                        <i class="fas fa-exclamation-triangle text-xl"></i>
+                    </div>
+                    <div class="ml-4 w-full">
+                        <h3 class="text-sm font-bold text-red-800 uppercase tracking-wide">Danger Zone</h3>
+                        <div class="mt-2 text-sm text-red-700">
+                            <p>Maintenance mode blocks access for all users except super administrators.</p>
+                            <p class="mt-1 font-medium">Current state: {{ system_config.maintenance_mode|yesno:"Enabled,Disabled" }}</p>
+                        </div>
+                        <div class="mt-4">
+                            <form method="post" action="{% url 'super_admin:settings_toggle_maintenance' %}">
+                                {% csrf_token %}
+                                <button type="submit"
+                                    class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition">
+                                    {% if system_config.maintenance_mode %}Disable{% else %}Activate{% endif %} Maintenance Mode
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

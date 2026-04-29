@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Report Cards - {{ school_name }}{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <div class="bg-white border-b border-gray-200 px-6 py-4 mb-6">
+        <h1 class="text-2xl font-semibold text-gray-900">Report Cards</h1>
+        <p class="mt-1 text-sm text-gray-500">Generate and download student report cards</p>
+    </div>
+    <div class="bg-white border border-gray-200 rounded">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Student</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Class</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Average</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Position</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                {% for result in results %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ result.student.get_full_name }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ result.class_assigned.name }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ result.average_score }}%</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ result.position|default:"N/A" }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <a href="{% url 'reportcards:generate' result.student.id %}?term={{ term }}&year={{ year }}" target="_blank" class="text-blue-600 hover:text-blue-900">Download PDF</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="px-6 py-12 text-center text-sm text-gray-500">No report cards available</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

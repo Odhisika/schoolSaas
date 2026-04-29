@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% block title %}Non-Teaching Staff - {{ school_name }}{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <div class="bg-white border-b border-gray-200 px-6 py-4 mb-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-semibold text-gray-900">Non-Teaching Staff</h1>
+                <p class="mt-1 text-sm text-gray-500">Manage accountants, admin staff, and other non-teaching personnel</p>
+            </div>
+            <div class="flex space-x-3">
+                <a href="{% url 'teachers:staff_export_csv' school_code=school_code %}" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Export
+                </a>
+                <a href="{% url 'teachers:staff_create' school_code=school_code %}" class="inline-flex items-center px-4 py-2 border border-transparent rounded text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    Add Staff
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <div class="bg-white border border-gray-200 rounded px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Total Staff</p>
+                    <p class="mt-1 text-3xl font-semibold text-gray-900">{{ total_staff }}</p>
+                </div>
+                <div class="p-3 bg-blue-50 rounded">
+                    <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white border border-gray-200 rounded px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Account Staff</p>
+                    <p class="mt-1 text-3xl font-semibold text-gray-900">{{ account_staff }}</p>
+                </div>
+                <div class="p-3 bg-green-50 rounded">
+                    <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white border border-gray-200 rounded px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Staff Types</p>
+                    <p class="mt-1 text-sm text-gray-600">Account, Admin, Librarian, etc.</p>
+                </div>
+                <div class="p-3 bg-purple-50 rounded">
+                    <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded mb-6">
+        <div class="px-6 py-4 border-b border-gray-200"><h2 class="text-lg font-medium text-gray-900">Filters</h2></div>
+        <div class="px-6 py-4">
+            <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Search</label>{{ filter_form.search }}</div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Staff Type</label>{{ filter_form.staff_type }}</div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Gender</label>{{ filter_form.gender }}</div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Status</label>{{ filter_form.is_active }}</div>
+                <div class="md:col-span-4">
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-700">Apply Filters</button>
+                    <a href="{% url 'teachers:staff_list' school_code=school_code %}" class="ml-2 px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded hover:bg-gray-200">Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Staff Member</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Staff ID</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Position</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Contact</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for staff in staff_members %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0 h-10 w-10">
+                                    {% if staff.photo %}
+                                        <img class="h-10 w-10 rounded-full object-cover" src="{{ staff.photo.url }}" alt="{{ staff.get_full_name }}">
+                                    {% else %}
+                                        <div class="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center">
+                                            <span class="text-sm font-medium text-gray-600">{{ staff.first_name.0 }}{{ staff.last_name.0 }}</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="ml-4">
+                                    <div class="text-sm font-medium text-gray-900">{{ staff.get_full_name }}</div>
+                                    <div class="text-sm text-gray-500">{{ staff.email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ staff.staff_id }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                {% if staff.staff_type == 'account' %}bg-green-100 text-green-800
+                                {% elif staff.staff_type == 'admin' %}bg-blue-100 text-blue-800
+                                {% elif staff.staff_type == 'librarian' %}bg-yellow-100 text-yellow-800
+                                {% elif staff.staff_type == 'counselor' %}bg-purple-100 text-purple-800
+                                {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                {{ staff.get_staff_type_display }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ staff.position_title }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ staff.phone }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {% if staff.is_active %}
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Active</span>
+                            {% else %}
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <a href="{% url 'teachers:staff_detail' school_code=school_code staff_id=staff.id %}" class="text-blue-600 hover:text-blue-900 mr-3">View</a>
+                            <a href="{% url 'teachers:staff_edit' school_code=school_code staff_id=staff.id %}" class="text-gray-600 hover:text-gray-900 mr-3">Edit</a>
+                            <a href="{% url 'teachers:staff_delete' school_code=school_code staff_id=staff.id %}" class="text-red-600 hover:text-red-900">Delete</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="px-6 py-12 text-center">
+                            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                            <h3 class="mt-2 text-sm font-medium text-gray-900">No staff members found</h3>
+                            <div class="mt-6">
+                                <a href="{% url 'teachers:staff_create' school_code=school_code %}" class="inline-flex items-center px-4 py-2 border border-transparent rounded text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">Add Staff Member</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

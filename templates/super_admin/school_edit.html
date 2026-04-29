@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit {{ school.name }} - {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">Edit {{ school.name }}</h1>
+            <p class="text-sm text-gray-500">{{ school.code }} • {{ school.email }}</p>
+        </div>
+        <a href="{% url 'super_admin:schools' %}" class="text-sm font-medium text-gray-600 hover:text-gray-900">
+            Back to schools
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-lg shadow overflow-hidden">
+            <form method="post" class="p-6 space-y-8">
+                {% csrf_token %}
+
+                <div>
+                    <h2 class="text-lg font-semibold text-gray-900 border-b pb-2 mb-4">School Information</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.name.label }}</label>
+                            {{ form.name }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.school_type.label }}</label>
+                            {{ form.school_type }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.email.label }}</label>
+                            {{ form.email }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.phone.label }}</label>
+                            {{ form.phone }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.region.label }}</label>
+                            {{ form.region }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.motto.label }}</label>
+                            {{ form.motto }}
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.address.label }}</label>
+                            {{ form.address }}
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-lg font-semibold text-gray-900 border-b pb-2 mb-4">Subscription & Limits</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.subscription_plan.label }}</label>
+                            {{ form.subscription_plan }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.status.label }}</label>
+                            {{ form.status }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.subscription_end.label }}</label>
+                            {{ form.subscription_end }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.academic_year.label }}</label>
+                            {{ form.academic_year }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.max_students.label }}</label>
+                            {{ form.max_students }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.max_teachers.label }}</label>
+                            {{ form.max_teachers }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.current_term.label }}</label>
+                            {{ form.current_term }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.grading_system.label }}</label>
+                            {{ form.grading_system }}
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-lg font-semibold text-gray-900 border-b pb-2 mb-4">Features</h2>
+                    <div class="space-y-3">
+                        <label class="flex items-center text-sm text-gray-700">
+                            {{ form.allow_sms }}
+                            <span class="ml-2">Allow SMS</span>
+                        </label>
+                        <label class="flex items-center text-sm text-gray-700">
+                            {{ form.allow_mobile_money }}
+                            <span class="ml-2">Allow Mobile Money</span>
+                        </label>
+                    </div>
+                </div>
+
+                {% if form.errors %}
+                <div class="rounded-md bg-red-50 p-4 text-sm text-red-700">
+                    Please correct the errors below.
+                </div>
+                {% endif %}
+
+                <div class="flex items-center justify-end gap-4 border-t pt-4">
+                    <a href="{% url 'super_admin:schools' %}" class="text-sm font-medium text-gray-600 hover:text-gray-900">Cancel</a>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg text-sm font-medium transition">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="space-y-4">
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">Quick Facts</h2>
+                <dl class="space-y-3 text-sm text-gray-700">
+                    <div class="flex justify-between gap-4">
+                        <dt>Status</dt>
+                        <dd class="font-medium">{{ school.get_effective_status_display }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <dt>Plan</dt>
+                        <dd class="font-medium">{{ school.get_subscription_plan_display }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <dt>Days Remaining</dt>
+                        <dd class="font-medium">{{ school.days_remaining }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <dt>Subscription Ends</dt>
+                        <dd class="font-medium">{{ school.subscription_end|date:"M j, Y g:i A" }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <dt>Created</dt>
+                        <dd class="font-medium">{{ school.created_at|date:"M j, Y" }}</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">Actions</h2>
+                <div class="space-y-3">
+                    <a href="{% url 'super_admin:school_renew' school.id %}" class="block w-full rounded-lg bg-indigo-600 px-4 py-2 text-center text-sm font-medium text-white hover:bg-indigo-700">
+                        Renew Subscription
+                    </a>
+                    <form method="post" action="{% url 'super_admin:school_status_update' school.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="{% if school.status == 'suspended' %}activate{% else %}suspend{% endif %}">
+                        <button type="submit" class="w-full rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200">
+                            {% if school.status == 'suspended' %}Activate School{% else %}Suspend School{% endif %}
+                        </button>
+                    </form>
+                    <a href="{% url 'super_admin:school_delete' school.id %}" class="block w-full rounded-lg bg-red-600 px-4 py-2 text-center text-sm font-medium text-white hover:bg-red-700">
+                        Delete School
+                    </a>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">Recent Renewals</h2>
+                <div class="space-y-4">
+                    {% for renewal in renewal_history %}
+                    <div class="rounded-lg border border-gray-200 p-4">
+                        <div class="flex items-center justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-semibold text-gray-900">{{ renewal.get_payment_method_display }}</p>
+                                <p class="text-xs text-gray-500">{{ renewal.created_at|date:"M j, Y g:i A" }}</p>
+                            </div>
+                            <p class="text-sm font-bold text-gray-900">GHS {{ renewal.amount_paid }}</p>
+                        </div>
+                        <p class="mt-2 text-xs text-gray-600">
+                            {{ renewal.duration_days }} days on {{ renewal.plan|title }} plan until {{ renewal.new_end|date:"M j, Y" }}
+                        </p>
+                    </div>
+                    {% empty %}
+                    <p class="text-sm text-gray-500">No manual renewals recorded yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

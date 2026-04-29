@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block title %}{{ teacher.get_full_name }} - Teachers{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <nav class="flex mb-4">
+        <ol class="inline-flex items-center space-x-1 md:space-x-3">
+            <li class="inline-flex items-center">
+                <a href="{% url 'teachers:list' school_code=school_code %}" class="text-sm text-gray-700 hover:text-gray-900">Teachers</a>
+            </li>
+            <li>
+                <div class="flex items-center">
+                    <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path></svg>
+                    <span class="ml-1 text-sm font-medium text-gray-900">{{ teacher.staff_id }}</span>
+                </div>
+            </li>
+        </ol>
+    </nav>
+
+    <div class="bg-white border border-gray-200 rounded mb-6">
+        <div class="px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 h-24 w-24">
+                        {% if teacher.photo %}
+                            <img class="h-24 w-24 rounded object-cover border-2 border-gray-200" src="{{ teacher.photo.url }}" alt="{{ teacher.get_full_name }}">
+                        {% else %}
+                            <div class="h-24 w-24 rounded bg-gray-200 flex items-center justify-center border-2 border-gray-300">
+                                <span class="text-3xl font-medium text-gray-600">{{ teacher.first_name.0 }}{{ teacher.last_name.0 }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="ml-6">
+                        <h1 class="text-2xl font-semibold text-gray-900">{{ teacher.get_full_name }}</h1>
+                        <p class="mt-1 text-sm text-gray-500">Staff ID: {{ teacher.staff_id }}</p>
+                        <div class="mt-2 flex items-center space-x-3">
+                            {% if teacher.is_active %}
+                                <span class="px-3 py-1 text-sm font-medium rounded-full bg-green-100 text-green-800">Active</span>
+                            {% else %}
+                                <span class="px-3 py-1 text-sm font-medium rounded-full bg-gray-100 text-gray-800">Inactive</span>
+                            {% endif %}
+                            <span class="text-sm text-gray-500">{{ teacher.specialization }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex space-x-3">
+                    <a href="{% url 'teachers:edit' school_code=school_code teacher_id=teacher.id %}" class="px-4 py-2 border border-gray-300 rounded text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">Edit</a>
+                    <a href="{% url 'teachers:delete' school_code=school_code teacher_id=teacher.id %}" class="px-4 py-2 border border-red-300 rounded text-sm font-medium text-red-600 bg-white hover:bg-red-50">Delete</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 space-y-6">
+            <div class="bg-white border border-gray-200 rounded">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h2 class="text-lg font-medium text-gray-900">Personal Information</h2>
+                </div>
+                <div class="px-6 py-4">
+                    <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                        <div><dt class="text-sm font-medium text-gray-500">Full Name</dt><dd class="mt-1 text-sm text-gray-900">{{ teacher.get_full_name }}</dd></div>
+                        <div><dt class="text-sm font-medium text-gray-500">Date of Birth</dt><dd class="mt-1 text-sm text-gray-900">{{ teacher.date_of_birth }}</dd></div>
+                        <div><dt class="text-sm font-medium text-gray-500">Gender</dt><dd class="mt-1 text-sm text-gray-900 capitalize">{{ teacher.gender }}</dd></div>
+                        <div><dt class="text-sm font-medium text-gray-500">Ghana Card</dt><dd class="mt-1 text-sm text-gray-900">{{ teacher.ghana_card_number|default:"Not provided" }}</dd></div>
+                        <div><dt class="text-sm font-medium text-gray-500">Phone</dt><dd class="mt-1 text-sm text-gray-900">{{ teacher.phone }}</dd></div>
+                        <div><dt class="text-sm font-medium text-gray-500">Email</dt><dd class="mt-1 text-sm text-gray-900">{{ teacher.email }}</dd></div>
+                        <div class="md:col-span-2"><dt class="text-sm font-medium text-gray-500">Address</dt><dd class="mt-1 text-sm text-gray-900">{{ teacher.address }}</dd></div>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h2 class="text-lg font-medium text-gray-900">Professional Information</h2>
+                </div>
+                <div class="px-6 py-4">
+                    <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                        <div><dt class="text-sm font-medium text-gray-500">Specialization</dt><dd class="mt-1 text-sm text-gray-900">{{ teacher.specialization }}</dd></div>
+                        <div><dt class="text-sm font-medium text-gray-500">GES Number</dt><dd class="mt-1 text-sm text-gray-900">{{ teacher.ges_number|default:"Not provided" }}</dd></div>
+                        <div><dt class="text-sm font-medium text-gray-500">Date Joined</dt><dd class="mt-1 text-sm text-gray-900">{{ teacher.date_joined }}</dd></div>
+                        <div class="md:col-span-2"><dt class="text-sm font-medium text-gray-500">Qualifications</dt><dd class="mt-1 text-sm text-gray-900">{{ teacher.qualifications }}</dd></div>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h2 class="text-lg font-medium text-gray-900">Banking Information</h2>
+                </div>
+                <div class="px-6 py-4">
+                    <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                        <div><dt class="text-sm font-medium text-gray-500">Bank Name</dt><dd class="mt-1 text-sm text-gray-900">{{ teacher.bank_name|default:"Not provided" }}</dd></div>
+                        <div><dt class="text-sm font-medium text-gray-500">Account Number</dt><dd class="mt-1 text-sm text-gray-900">{{ teacher.account_number|default:"Not provided" }}</dd></div>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-6">
+            <div class="bg-white border border-gray-200 rounded">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h2 class="text-lg font-medium text-gray-900">Classes Assigned</h2>
+                </div>
+                <div class="px-6 py-4">
+                    {% for class in teacher.get_classes %}
+                        <div class="py-2">
+                            <p class="text-sm font-medium text-gray-900">{{ class.name }}</p>
+                            <p class="text-sm text-gray-500">Class Teacher</p>
+                        </div>
+                    {% empty %}
+                        <p class="text-sm text-gray-500">No classes assigned</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h2 class="text-lg font-medium text-gray-900">Subject Assignments</h2>
+                </div>
+                <div class="px-6 py-4">
+                    {% for assignment in subject_assignments %}
+                        <div class="py-2 border-b border-gray-100 last:border-b-0">
+                            <p class="text-sm font-medium text-gray-900">{{ assignment.class_assigned.name }} • {{ assignment.subject.name }}</p>
+                            <p class="text-sm text-gray-500">{{ assignment.get_term_display }} {{ assignment.academic_year }}</p>
+                        </div>
+                    {% empty %}
+                        <p class="text-sm text-gray-500">No subject assignments</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% if teacher.user %}
+            <div class="bg-green-50 border border-green-200 rounded px-6 py-4">
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 text-green-600 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                    <div>
+                        <p class="text-sm font-medium text-green-800">Login Account Active</p>
+                        <p class="text-sm text-green-600">{{ teacher.user.email }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

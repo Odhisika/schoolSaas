@@ -1,0 +1,224 @@
+<aside id="sidebar" class="w-64 bg-gray-800 text-white fixed left-0 top-16 bottom-0 overflow-y-auto transform lg:transform-none transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 z-40">
+    <div class="p-4">
+        <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-4">Navigation</h3>
+        
+        <nav class="space-y-1">
+            {% if user.is_super_admin %}
+                <!-- Super Admin Menu -->
+                <a href="{% url 'super_admin:dashboard' %}" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-th-large w-5"></i>
+                    <span class="ml-3">Dashboard</span>
+                </a>
+                <a href="{% url 'super_admin:schools' %}" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-school w-5"></i>
+                    <span class="ml-3">Schools</span>
+                </a>
+                <a href="{% url 'super_admin:analytics' %}" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-chart-line w-5"></i>
+                    <span class="ml-3">Analytics</span>
+                </a>
+                <a href="{% url 'super_admin:settings' %}" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-cog w-5"></i>
+                    <span class="ml-3">Settings</span>
+                </a>
+                
+            {% elif user.is_school_admin_role %}
+                <!-- School Admin Menu -->
+                <a href="/{{ school_code }}/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-th-large w-5"></i>
+                    <span class="ml-3">Dashboard</span>
+                </a>
+                
+                <!-- Student Management -->
+                <div class="mt-4">
+                    <p class="text-xs font-semibold text-gray-500 uppercase px-4 mb-2">Academic</p>
+                    <a href="/{{ school_code }}/students/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                        <i class="fas fa-user-graduate w-5"></i>
+                        <span class="ml-3">Students</span>
+                    </a>
+                    <a href="/{{ school_code }}/teachers/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                        <i class="fas fa-chalkboard-teacher w-5"></i>
+                        <span class="ml-3">Teachers</span>
+                    </a>
+                    <a href="/{{ school_code }}/classes/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                        <i class="fas fa-door-open w-5"></i>
+                        <span class="ml-3">Classes</span>
+                    </a>
+                    <a href="/{{ school_code }}/subjects/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                        <i class="fas fa-book w-5"></i>
+                        <span class="ml-3">Subjects</span>
+                    </a>
+                </div>
+                
+                <!-- Performance -->
+                <div class="mt-4">
+                    <p class="text-xs font-semibold text-gray-500 uppercase px-4 mb-2">Performance</p>
+                    <a href="/{{ school_code }}/attendance/mark/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                        <i class="fas fa-calendar-check w-5"></i>
+                        <span class="ml-3">Mark Attendance</span>
+                    </a>
+                    <a href="/{{ school_code }}/attendance/report/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                        <i class="fas fa-chart-bar w-5"></i>
+                        <span class="ml-3">Attendance Reports</span>
+                    </a>
+                    <a href="/{{ school_code }}/grades/entry/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                        <i class="fas fa-edit w-5"></i>
+                        <span class="ml-3">Enter Grades</span>
+                    </a>
+                    <a href="/{{ school_code }}/grades/overview/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                        <i class="fas fa-graduation-cap w-5"></i>
+                        <span class="ml-3">Grade Overview</span>
+                    </a>
+                    <a href="/{{ school_code }}/report-cards/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                        <i class="fas fa-file-alt w-5"></i>
+                        <span class="ml-3">Report Cards</span>
+                    </a>
+                </div>
+                
+                <!-- Management -->
+                <div class="mt-4">
+                    <p class="text-xs font-semibold text-gray-500 uppercase px-4 mb-2">Management</p>
+                    <a href="/{{ school_code }}/fees/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                        <i class="fas fa-money-bill-wave w-5"></i>
+                        <span class="ml-3">Fees & Payments</span>
+                    </a>
+                    <a href="/{{ school_code }}/timetable/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                        <i class="fas fa-clock w-5"></i>
+                        <span class="ml-3">Timetable</span>
+                    </a>
+                    <a href="/{{ school_code }}/communications/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                        <i class="fas fa-bullhorn w-5"></i>
+                        <span class="ml-3">Communications</span>
+                    </a>
+                    {% if school_code %}
+                    <a href="{% url 'dashboard:settings' school_code=school_code %}" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                        <i class="fas fa-cog w-5"></i>
+                        <span class="ml-3">School Settings</span>
+                    </a>
+                    {% endif %}
+                </div>
+                
+                <!-- Staff Management -->
+                <div class="mt-4">
+                    <p class="text-xs font-semibold text-gray-500 uppercase px-4 mb-2">Staff</p>
+                    <a href="/{{ school_code }}/teachers/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                        <i class="fas fa-chalkboard-teacher w-5"></i>
+                        <span class="ml-3">Teaching Staff</span>
+                    </a>
+                    <a href="/{{ school_code }}/teachers/staff/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                        <i class="fas fa-users w-5"></i>
+                        <span class="ml-3">Non-Teaching Staff</span>
+                    </a>
+                </div>
+                
+            {% elif user.is_teacher_role %}
+                <!-- Teacher Menu -->
+                <a href="/{{ school_code }}/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-th-large w-5"></i>
+                    <span class="ml-3">Dashboard</span>
+                </a>
+                <a href="/{{ school_code }}/attendance/mark/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-calendar-check w-5"></i>
+                    <span class="ml-3">Mark Attendance</span>
+                </a>
+                <a href="/{{ school_code }}/grades/entry/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-edit w-5"></i>
+                    <span class="ml-3">Enter Grades</span>
+                </a>
+                <a href="/{{ school_code }}/students/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-user-graduate w-5"></i>
+                    <span class="ml-3">My Students</span>
+                </a>
+                <a href="/{{ school_code }}/timetable/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-clock w-5"></i>
+                    <span class="ml-3">My Timetable</span>
+                </a>
+                
+            {% elif user.is_student_role %}
+                <!-- Student Menu -->
+                <a href="/{{ school_code }}/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-th-large w-5"></i>
+                    <span class="ml-3">Dashboard</span>
+                </a>
+                <a href="/{{ school_code }}/report-cards/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-file-alt w-5"></i>
+                    <span class="ml-3">My Report Cards</span>
+                </a>
+                <a href="/{{ school_code }}/attendance/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-calendar-check w-5"></i>
+                    <span class="ml-3">My Attendance</span>
+                </a>
+                <a href="/{{ school_code }}/grades/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-graduation-cap w-5"></i>
+                    <span class="ml-3">My Grades</span>
+                </a>
+                <a href="/{{ school_code }}/timetable/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-clock w-5"></i>
+                    <span class="ml-3">My Timetable</span>
+                </a>
+                <a href="/{{ school_code }}/fees/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-money-bill-wave w-5"></i>
+                    <span class="ml-3">Fees & Payments</span>
+                </a>
+                
+            {% elif user.is_parent_role %}
+                <!-- Parent Menu -->
+                <a href="/{{ school_code }}/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-th-large w-5"></i>
+                    <span class="ml-3">Dashboard</span>
+                </a>
+                <a href="/{{ school_code }}/report-cards/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-file-alt w-5"></i>
+                    <span class="ml-3">Ward's Report Cards</span>
+                </a>
+                <a href="/{{ school_code }}/attendance/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-calendar-check w-5"></i>
+                    <span class="ml-3">Ward's Attendance</span>
+                </a>
+                <a href="/{{ school_code }}/fees/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-money-bill-wave w-5"></i>
+                    <span class="ml-3">Fees & Payments</span>
+                </a>
+                <a href="/{{ school_code }}/communications/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-comments w-5"></i>
+                    <span class="ml-3">Messages</span>
+                </a>
+                
+            {% elif user.role == 'account' %}
+                <!-- Account Portal Menu -->
+                <a href="/{{ school_code }}/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-th-large w-5"></i>
+                    <span class="ml-3">Dashboard</span>
+                </a>
+                <a href="/{{ school_code }}/fees/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-money-bill-wave w-5"></i>
+                    <span class="ml-3">Fees & Payments</span>
+                </a>
+                <a href="/{{ school_code }}/fees/structures/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-list-alt w-5"></i>
+                    <span class="ml-3">Fee Structures</span>
+                </a>
+                <a href="/{{ school_code }}/fees/payments/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-credit-card w-5"></i>
+                    <span class="ml-3">Payment Records</span>
+                </a>
+                <a href="/{{ school_code }}/fees/reports/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition">
+                    <i class="fas fa-chart-pie w-5"></i>
+                    <span class="ml-3">Financial Reports</span>
+                </a>
+            {% endif %}
+        </nav>
+    </div>
+</aside>
+
+<!-- Overlay for mobile -->
+<div id="sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-30 lg:hidden hidden" onclick="toggleSidebar()"></div>
+
+<script>
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        sidebar.classList.toggle('-translate-x-full');
+        overlay.classList.toggle('hidden');
+    }
+</script>

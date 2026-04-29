@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Renew {{ school.name }} - {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6">
+    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">Renew Subscription</h1>
+            <p class="text-sm text-gray-500">{{ school.name }} • {{ school.code }}</p>
+        </div>
+        <a href="{% url 'super_admin:school_edit' school.id %}" class="text-sm font-medium text-gray-600 hover:text-gray-900">
+            Back to school
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-lg shadow overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-lg font-semibold text-gray-900">Manual Renewal</h2>
+                <p class="mt-1 text-sm text-gray-500">Use this for cash or other offline payments handled by the super admin.</p>
+            </div>
+            <form method="post" class="p-6 space-y-6">
+                {% csrf_token %}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.plan.label }}</label>
+                        {{ form.plan }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.duration_days.label }}</label>
+                        {{ form.duration_days }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.amount_paid.label }}</label>
+                        {{ form.amount_paid }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.payment_method.label }}</label>
+                        {{ form.payment_method }}
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.payment_reference.label }}</label>
+                        {{ form.payment_reference }}
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.notes.label }}</label>
+                        {{ form.notes }}
+                    </div>
+                </div>
+
+                {% if form.errors %}
+                <div class="rounded-md bg-red-50 p-4 text-sm text-red-700">
+                    Please correct the renewal details and try again.
+                </div>
+                {% endif %}
+
+                <div class="flex items-center justify-end gap-4 border-t pt-4">
+                    <a href="{% url 'super_admin:school_edit' school.id %}" class="text-sm font-medium text-gray-600 hover:text-gray-900">Cancel</a>
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg text-sm font-medium transition">
+                        Renew Subscription
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="space-y-4">
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">Current Subscription</h2>
+                <dl class="space-y-3 text-sm text-gray-700">
+                    <div class="flex justify-between gap-4">
+                        <dt>Plan</dt>
+                        <dd class="font-medium">{{ school.get_subscription_plan_display }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <dt>Status</dt>
+                        <dd class="font-medium">{{ school.get_effective_status_display }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <dt>Ends</dt>
+                        <dd class="font-medium">{{ school.subscription_end|date:"M j, Y g:i A" }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <dt>Days Remaining</dt>
+                        <dd class="font-medium">{{ school.days_remaining }}</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">Renewal History</h2>
+                <div class="space-y-4">
+                    {% for renewal in renewal_history %}
+                    <div class="rounded-lg border border-gray-200 p-4">
+                        <div class="flex items-start justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-semibold text-gray-900">{{ renewal.get_payment_method_display }}</p>
+                                <p class="text-xs text-gray-500">{{ renewal.created_at|date:"M j, Y g:i A" }}</p>
+                            </div>
+                            <p class="text-sm font-bold text-gray-900">GHS {{ renewal.amount_paid }}</p>
+                        </div>
+                        <p class="mt-2 text-xs text-gray-600">
+                            {{ renewal.duration_days }} days, {{ renewal.plan|title }} plan, new expiry {{ renewal.new_end|date:"M j, Y" }}
+                        </p>
+                        {% if renewal.payment_reference %}
+                        <p class="mt-1 text-xs text-gray-500">Reference: {{ renewal.payment_reference }}</p>
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <p class="text-sm text-gray-500">No renewal history yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

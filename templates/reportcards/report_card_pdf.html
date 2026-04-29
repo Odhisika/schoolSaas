@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page { size: A4; margin: 1cm; }
+        body { font-family: Arial, sans-serif; font-size: 11px; }
+        .header { text-align: center; border-bottom: 3px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
+        .header h1 { margin: 5px 0; font-size: 18px; }
+        .header p { margin: 2px 0; }
+        .info-section { margin: 15px 0; }
+        .info-row { display: flex; margin: 5px 0; }
+        .info-label { width: 150px; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        th, td { border: 1px solid #000; padding: 8px; text-align: left; }
+        th { background: #f0f0f0; font-weight: bold; }
+        .grade-A1, .grade-B2, .grade-B3 { background: #d4edda; }
+        .grade-C4, .grade-C5, .grade-C6 { background: #d1ecf1; }
+        .grade-D7, .grade-E8 { background: #fff3cd; }
+        .grade-F9 { background: #f8d7da; }
+        .remarks { margin: 15px 0; padding: 10px; border: 1px solid #000; }
+        .footer { margin-top: 30px; display: flex; justify-content: space-between; }
+        .signature { width: 200px; border-top: 1px solid #000; padding-top: 5px; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ school.name }}</h1>
+        <p>{{ school.address }}</p>
+        <p>Tel: {{ school.phone }} | Email: {{ school.email }}</p>
+        <p style="margin-top: 10px;"><strong>{{ school.motto }}</strong></p>
+        <h2 style="margin-top: 15px;">TERMINAL REPORT - {{ term|upper|replace:"_":" " }} {{ year }}</h2>
+    </div>
+
+    <div class="info-section">
+        <div class="info-row">
+            <span class="info-label">Student Name:</span>
+            <span>{{ student.get_full_name }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Student ID:</span>
+            <span>{{ student.student_id }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Class:</span>
+            <span>{{ student.get_class_name }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Academic Year:</span>
+            <span>{{ year }}</span>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Subject</th>
+                {% for component in grading_components %}
+                <th style="text-align: center;">{{ component.label }} ({{ component.weight }}%)</th>
+                {% endfor %}
+                <th style="text-align: center;">Total (100%)</th>
+                <th style="text-align: center;">Grade</th>
+                <th style="text-align: center;">Position</th>
+                <th>Remarks</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for grade in grades %}
+            <tr class="grade-{{ grade.grade }}">
+                <td>{{ grade.subject.name }}</td>
+                {% for component in grading_components %}
+                <td style="text-align: center;">
+                    {% if component.field == 'class_score' %}{{ grade.class_score }}{% endif %}
+                    {% if component.field == 'exam_score' %}{{ grade.exam_score }}{% endif %}
+                    {% if component.field == 'assignment_score' %}{{ grade.assignment_score }}{% endif %}
+                    {% if component.field == 'quiz_score' %}{{ grade.quiz_score }}{% endif %}
+                    {% if component.field == 'project_score' %}{{ grade.project_score }}{% endif %}
+                    {% if component.field == 'other_score' %}{{ grade.other_score }}{% endif %}
+                </td>
+                {% endfor %}
+                <td style="text-align: center;"><strong>{{ grade.total_score }}</strong></td>
+                <td style="text-align: center;"><strong>{{ grade.grade }}</strong></td>
+                <td style="text-align: center;">{{ grade.position }}</td>
+                <td>{{ grade.remarks|default:"" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="info-section">
+        <div class="info-row">
+            <span class="info-label">Total Marks:</span>
+            <span><strong>{{ term_result.total_marks }}</strong></span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Average Score:</span>
+            <span><strong>{{ term_result.average_score }}%</strong></span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Position in Class:</span>
+            <span><strong>{{ term_result.position|default:"N/A" }}</strong></span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Attendance:</span>
+            <span>{{ term_result.attendance_percentage }}%</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Conduct:</span>
+            <span>{{ term_result.get_conduct_grade_display }}</span>
+        </div>
+    </div>
+
+    <div class="remarks">
+        <p><strong>Class Teacher's Remarks:</strong></p>
+        <p>{{ term_result.class_teacher_remark }}</p>
+    </div>
+
+    <div class="remarks">
+        <p><strong>Headteacher's Remarks:</strong></p>
+        <p>{{ term_result.headteacher_remark }}</p>
+    </div>
+
+    <div class="footer">
+        <div class="signature">
+            <p>Class Teacher</p>
+        </div>
+        <div class="signature">
+            <p>Headteacher</p>
+        </div>
+        <div class="signature">
+            <p>Date</p>
+        </div>
+    </div>
+
+    <p style="text-align: center; margin-top: 20px; font-size: 10px;">
+        Grading System: {{ grading_scale_display }}
+    </p>
+</body>
+</html>

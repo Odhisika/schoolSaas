@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}Schools - {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Page Header -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">School Management</h1>
+            <p class="text-sm text-gray-500">Manage all schools registered in the system</p>
+        </div>
+        <div class="flex items-center gap-3">
+            {% if not system_config.allow_school_registrations %}
+            <span class="rounded-lg bg-yellow-100 px-4 py-2 text-sm font-medium text-yellow-800">
+                School registration is disabled
+            </span>
+            {% endif %}
+            <a href="{% url 'super_admin:school_create' %}"
+                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition {% if not system_config.allow_school_registrations %}pointer-events-none opacity-50{% endif %}">
+                <i class="fas fa-plus mr-2"></i> Register New School
+            </a>
+        </div>
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="bg-white rounded-lg shadow p-4">
+        <form method="get" class="flex flex-col md:flex-row gap-4">
+            <div class="flex-1 relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <i class="fas fa-search text-gray-400"></i>
+                </div>
+                <input type="text" name="q" value="{{ request.GET.q }}"
+                    placeholder="Search schools by name, code or email..."
+                    class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-sm">
+            </div>
+            <div class="w-full md:w-48">
+                <select name="status"
+                    class="block w-full border border-gray-300 rounded-lg py-2 pl-3 pr-10 text-sm focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">All Statuses</option>
+                    <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Active</option>
+                    <option value="trial" {% if request.GET.status == 'trial' %}selected{% endif %}>Trial</option>
+                    <option value="suspended" {% if request.GET.status == 'suspended' %}selected{% endif %}>Suspended
+                    </option>
+                    <option value="expired" {% if request.GET.status == 'expired' %}selected{% endif %}>Expired</option>
+                </select>
+            </div>
+            <button type="submit"
+                class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium transition">
+                Filter
+            </button>
+            {% if request.GET.q or request.GET.status %}
+            <a href="{% url 'super_admin:schools' %}"
+                class="text-gray-500 hover:text-gray-700 text-sm flex items-center px-2">
+                Clear
+            </a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Schools Table -->
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">School
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Plan &
+                        Status</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Usage
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Expiry
+                    </th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions
+                    </th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                {% for school in schools %}
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 h-10 w-10">
+                                {% if school.logo %}
+                                <img class="h-10 w-10 rounded-full object-cover" src="{{ school.logo.url }}" alt="">
+                                {% else %}
+                                <div class="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
+                                    <i class="fas fa-school text-blue-600"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="ml-4">
+                                <div class="text-sm font-bold text-gray-900">{{ school.name }}</div>
+                                <div class="text-xs text-gray-500">{{ school.code }} • {{ school.email }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">{{ school.get_subscription_plan_display }}</div>
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                            {% if school.get_effective_status == 'active' %}bg-green-100 text-green-800
+                            {% elif school.get_effective_status == 'trial' %}bg-yellow-100 text-yellow-800
+                            {% elif school.get_effective_status == 'suspended' %}bg-red-100 text-red-800
+                            {% else %}bg-gray-200 text-gray-800{% endif %}">
+                            {{ school.get_effective_status_display }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-xs text-gray-500">
+                            Students: {{ school.active_students }}/{{ school.max_students }}<br>
+                            Teachers: {{ school.active_teachers }}/{{ school.max_teachers }}<br>
+                            Admins: {{ school.school_admins }}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">{{ school.subscription_end|date:"M j, Y" }}</div>
+                        <div
+                            class="text-xs {% if school.days_remaining < 7 %}text-red-600 font-bold{% else %}text-gray-500{% endif %}">
+                            {{ school.days_remaining }} days left
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <div class="flex justify-end gap-3">
+                            <a href="{% url 'super_admin:school_edit' school.id %}" class="text-blue-600 hover:text-blue-900" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="{% url 'super_admin:school_renew' school.id %}" class="text-indigo-600 hover:text-indigo-900" title="Renew Subscription">
+                                <i class="fas fa-money-check-alt"></i>
+                            </a>
+                            <form method="post" action="{% url 'super_admin:school_notify' school.id %}" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <button type="submit" class="text-green-600 hover:text-green-900" title="Notify">
+                                    <i class="fas fa-envelope"></i>
+                                </button>
+                            </form>
+                            <form method="post" action="{% url 'super_admin:school_status_update' school.id %}" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <input type="hidden" name="action" value="{% if school.status == 'suspended' %}activate{% else %}suspend{% endif %}">
+                                <button type="submit"
+                                    class="{% if school.status == 'suspended' %}text-emerald-600 hover:text-emerald-900{% else %}text-orange-600 hover:text-orange-900{% endif %}"
+                                    title="{% if school.status == 'suspended' %}Activate{% else %}Suspend{% endif %}">
+                                    <i class="fas {% if school.status == 'suspended' %}fa-check-circle{% else %}fa-ban{% endif %}"></i>
+                                </button>
+                            </form>
+                            <a href="{% url 'super_admin:school_delete' school.id %}" class="text-red-600 hover:text-red-900" title="Delete">
+                                <i class="fas fa-trash-alt"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="px-6 py-12 text-center text-gray-500 italic">No schools found matching your
+                        criteria.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

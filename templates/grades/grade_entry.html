@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+
+{% block title %}Grade Entry - {{ school_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <!-- Page Header -->
+    <div class="bg-white border-b border-gray-200 px-6 py-4 mb-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-semibold text-gray-900">Grade Entry</h1>
+                <p class="mt-1 text-sm text-gray-500">Enter scores using this school's active grading components</p>
+            </div>
+            <a href="/{{ school_code }}/grades/overview/" class="px-4 py-2 border border-gray-300 rounded text-sm font-medium text-gray-700 hover:bg-gray-50">
+                View Overview
+            </a>
+        </div>
+    </div>
+
+    <!-- Selection Form -->
+    <div class="bg-white border border-gray-200 rounded mb-6">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-lg font-medium text-gray-900">Select Parameters</h2>
+        </div>
+        <div class="px-6 py-4">
+            <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label for="class_id" class="block text-sm font-medium text-gray-700 mb-1">Class</label>
+                    <select name="class_id" id="class_id" class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500" required>
+                        <option value="">Select class</option>
+                        {% for class in classes %}
+                            <option value="{{ class.id }}" {% if selected_class and selected_class.id == class.id %}selected{% endif %}>{{ class.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="subject_id" class="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+                    <select name="subject_id" id="subject_id" class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500" required>
+                        <option value="">Select subject</option>
+                        {% for subject in subjects %}
+                            <option value="{{ subject.id }}" {% if selected_subject and selected_subject.id == subject.id %}selected{% endif %}>{{ subject.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="term" class="block text-sm font-medium text-gray-700 mb-1">Term</label>
+                    <select name="term" id="term" class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500">
+                        <option value="first_term" {% if selected_term == 'first_term' %}selected{% endif %}>First Term</option>
+                        <option value="second_term" {% if selected_term == 'second_term' %}selected{% endif %}>Second Term</option>
+                        <option value="third_term" {% if selected_term == 'third_term' %}selected{% endif %}>Third Term</option>
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <button type="submit" class="w-full px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-700">
+                        Load Students
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Grade Entry Table -->
+    {% if selected_class and selected_subject %}
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="class_id" value="{{ selected_class.id }}">
+        <input type="hidden" name="subject_id" value="{{ selected_subject.id }}">
+        <input type="hidden" name="term" value="{{ selected_term }}">
+        <input type="hidden" name="year" value="{{ selected_year }}">
+        
+        <div class="bg-white border border-gray-200 rounded">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-lg font-medium text-gray-900">{{ selected_class.name }} - {{ selected_subject.name }}</h2>
+                        <p class="text-sm text-gray-500">{{ selected_term_display }} - {{ selected_year }}</p>
+                    </div>
+                    <div class="text-sm text-gray-500">
+                        <span class="font-medium">Grading:</span> {{ grading_summary }}
+                        <p class="mt-1 text-xs text-gray-400">Pass mark: {{ pass_mark }}% • Scale: {{ grading_scale_display }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-12">#</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student ID</th>
+                            {% for component in grading_components %}
+                            <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                {{ component.label }}<br><span class="text-xs normal-case">(out of {{ component.weight }})</span>
+                            </th>
+                            {% endfor %}
+                            <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                            <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Grade</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for row in student_rows %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ forloop.counter }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 h-8 w-8">
+                                        {% if row.student.photo %}
+                                            <img class="h-8 w-8 rounded-full object-cover" src="{{ row.student.photo.url }}" alt="{{ row.student.get_full_name }}">
+                                        {% else %}
+                                            <div class="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center">
+                                                <span class="text-xs font-medium text-gray-600">{{ row.student.first_name.0 }}{{ row.student.last_name.0 }}</span>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="ml-3">
+                                        <div class="text-sm font-medium text-gray-900">{{ row.student.get_full_name }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ row.student.student_id }}</td>
+                            {% for component_value in row.component_values %}
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <input type="number" step="0.01" min="0" max="{{ component_value.weight }}" name="{{ component_value.field }}_{{ row.student.id }}"
+                                       value="{{ component_value.value }}"
+                                       data-student-id="{{ row.student.id }}"
+                                       class="component-score w-24 px-2 py-1 text-center border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                                       placeholder="0">
+                            </td>
+                            {% endfor %}
+                            <td class="px-6 py-4 whitespace-nowrap text-center">
+                                <span class="text-sm font-semibold text-gray-900 total-display" data-student-id="{{ row.student.id }}">{{ row.total|default:"0" }}</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-center">
+                                {% if row.grade %}
+                                    <span class="px-2 py-1 text-xs font-semibold rounded {% if row.grade in 'A1,B2,B3' %}bg-green-100 text-green-800{% elif row.grade in 'C4,C5,C6' %}bg-blue-100 text-blue-800{% elif row.grade in 'D7,E8' %}bg-yellow-100 text-yellow-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                        {{ row.grade }}
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4">
+                                <input type="text" name="remarks_{{ row.student.id }}"
+                                       value="{{ row.remarks }}"
+                                       class="w-full px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm"
+                                       placeholder="Optional remarks">
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="{{ grading_components|length|add:6 }}" class="px-6 py-12 text-center text-sm text-gray-500">
+                                No students found in this class
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            {% if student_rows %}
+            <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-between items-center">
+                <div class="text-sm text-gray-500">
+                    <p>Total students: {{ student_rows|length }}</p>
+                    <p class="text-xs mt-1">Grades will be auto-calculated based on total score</p>
+                </div>
+                <button type="submit" class="px-6 py-2 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-700">
+                    Save Grades
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </form>
+    {% else %}
+    <div class="bg-white border border-gray-200 rounded px-6 py-12 text-center">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900">Select parameters</h3>
+        <p class="mt-1 text-sm text-gray-500">Choose class and subject above to load students</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+// Auto-calculate total and grade on input
+document.addEventListener('DOMContentLoaded', function() {
+    const inputs = document.querySelectorAll('.component-score');
+    
+    inputs.forEach(input => {
+        input.addEventListener('input', function() {
+            const studentId = this.dataset.studentId;
+            let total = 0;
+            document.querySelectorAll(`.component-score[data-student-id="${studentId}"]`).forEach(function(componentInput) {
+                total += parseFloat(componentInput.value) || 0;
+            });
+            const totalCell = document.querySelector(`.total-display[data-student-id="${studentId}"]`);
+            if (totalCell) {
+                totalCell.textContent = total.toFixed(2);
+            }
+        });
+    });
+});
+</script>
+
+{% endblock %}

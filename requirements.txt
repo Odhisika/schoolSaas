@@ -1,0 +1,51 @@
+# Core Django
+Django==5.0.1
+python-decouple==3.8
+whitenoise==6.6.0
+dj-database-url==2.1.0
+
+# Database (PostgreSQL for production)
+psycopg2-binary==2.9.9
+
+# Forms and Validation
+django-crispy-forms==2.1
+crispy-tailwind==1.0.3
+
+# PDF Generation
+WeasyPrint==60.2
+reportlab==4.0.9
+
+# Image Processing
+Pillow==10.2.0
+
+# Payment Integration
+requests==2.31.0
+
+
+# SMS Integration
+africastalking==1.2.6
+
+# Task Queue
+celery==5.3.6
+redis==5.0.1
+
+# Security
+django-cors-headers==4.3.1
+django-ratelimit==4.1.0
+
+# Utilities
+python-dateutil==2.8.2
+pytz==2024.1
+xlsxwriter==3.1.9
+openpyxl==3.1.2
+
+# Development
+django-debug-toolbar==4.3.0
+django-extensions==3.2.3
+
+# Production
+gunicorn==21.2.0
+
+# Firebase (Optional - for file storage only)
+firebase-admin==6.4.0
+google-cloud-firestore==2.14.0

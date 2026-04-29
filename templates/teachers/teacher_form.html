@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}{% if teacher %}Edit{% else %}Add{% endif %} Teacher - {{ school_name }}{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <nav class="flex mb-4">
+        <ol class="inline-flex items-center space-x-1 md:space-x-3">
+            <li class="inline-flex items-center"><a href="{% url 'teachers:list' school_code=school_code %}" class="text-sm text-gray-700 hover:text-gray-900">Teachers</a></li>
+            <li><div class="flex items-center"><svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path></svg><span class="ml-1 text-sm font-medium text-gray-900">{% if teacher %}Edit{% else %}Add New{% endif %}</span></div></li>
+        </ol>
+    </nav>
+
+    <div class="bg-white border border-gray-200 rounded mb-6">
+        <div class="px-6 py-4">
+            <h1 class="text-2xl font-semibold text-gray-900">{% if teacher %}Edit Teacher{% else %}Add New Teacher{% endif %}</h1>
+            <p class="mt-1 text-sm text-gray-500">{% if teacher %}Update teacher information{% else %}Fill in the teacher information below{% endif %}</p>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="space-y-6">
+        {% csrf_token %}
+
+        <div class="bg-white border border-gray-200 rounded">
+            <div class="px-6 py-4 border-b border-gray-200"><h2 class="text-lg font-medium text-gray-900">Personal Information</h2></div>
+            <div class="px-6 py-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">First Name <span class="text-red-500">*</span></label>{{ form.first_name }}{% if form.first_name.errors %}<p class="mt-1 text-sm text-red-600">{{ form.first_name.errors.0 }}</p>{% endif %}</div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Middle Name</label>{{ form.middle_name }}</div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Last Name <span class="text-red-500">*</span></label>{{ form.last_name }}{% if form.last_name.errors %}<p class="mt-1 text-sm text-red-600">{{ form.last_name.errors.0 }}</p>{% endif %}</div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Date of Birth <span class="text-red-500">*</span></label>{{ form.date_of_birth }}{% if form.date_of_birth.errors %}<p class="mt-1 text-sm text-red-600">{{ form.date_of_birth.errors.0 }}</p>{% endif %}</div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Gender <span class="text-red-500">*</span></label>{{ form.gender }}{% if form.gender.errors %}<p class="mt-1 text-sm text-red-600">{{ form.gender.errors.0 }}</p>{% endif %}</div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Ghana Card Number</label>{{ form.ghana_card_number }}</div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Phone <span class="text-red-500">*</span></label>{{ form.phone }}{% if form.phone.errors %}<p class="mt-1 text-sm text-red-600">{{ form.phone.errors.0 }}</p>{% endif %}</div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Email <span class="text-red-500">*</span></label>{{ form.email }}{% if form.email.errors %}<p class="mt-1 text-sm text-red-600">{{ form.email.errors.0 }}</p>{% endif %}</div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Photo</label>{{ form.photo }}</div>
+                    <div class="md:col-span-3"><label class="block text-sm font-medium text-gray-700 mb-1">Address <span class="text-red-500">*</span></label>{{ form.address }}{% if form.address.errors %}<p class="mt-1 text-sm text-red-600">{{ form.address.errors.0 }}</p>{% endif %}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded">
+            <div class="px-6 py-4 border-b border-gray-200"><h2 class="text-lg font-medium text-gray-900">Professional Information</h2></div>
+            <div class="px-6 py-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Division <span class="text-red-500">*</span></label>{{ form.division }}{% if form.division.errors %}<p class="mt-1 text-sm text-red-600">{{ form.division.errors.0 }}</p>{% endif %}</div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Specialization <span class="text-red-500">*</span></label>{{ form.specialization }}{% if form.specialization.errors %}<p class="mt-1 text-sm text-red-600">{{ form.specialization.errors.0 }}</p>{% endif %}</div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">GES Number</label>{{ form.ges_number }}</div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Date Joined</label>{{ form.date_joined }}</div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Status</label><div class="flex items-center h-full"><label class="flex items-center"><input type="checkbox" name="is_active" {% if form.is_active.value %}checked{% endif %} class="rounded border-gray-300 mr-2"><span class="text-sm text-gray-700">Active</span></label></div></div>
+                    <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700 mb-1">Qualifications <span class="text-red-500">*</span></label>{{ form.qualifications }}{% if form.qualifications.errors %}<p class="mt-1 text-sm text-red-600">{{ form.qualifications.errors.0 }}</p>{% endif %}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded">
+            <div class="px-6 py-4 border-b border-gray-200"><h2 class="text-lg font-medium text-gray-900">Banking Information</h2></div>
+            <div class="px-6 py-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Bank Name</label>{{ form.bank_name }}</div>
+                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Account Number</label>{{ form.account_number }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded">
+            <div class="px-6 py-4 flex justify-between">
+                <a href="{% url 'teachers:list' school_code=school_code %}" class="px-6 py-2 border border-gray-300 rounded text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</a>
+                <button type="submit" class="px-6 py-2 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-700">{% if teacher %}Update Teacher{% else %}Add Teacher{% endif %}</button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

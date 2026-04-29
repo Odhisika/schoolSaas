@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Delete Curriculum Offering{% endblock %}
+{% block content %}
+<div class="max-w-xl mx-auto">
+    <div class="bg-white border border-red-200 rounded">
+        <div class="px-6 py-4 border-b border-red-100">
+            <h1 class="text-xl font-semibold text-gray-900">Delete Curriculum Offering</h1>
+        </div>
+        <div class="px-6 py-4">
+            <p class="text-sm text-gray-700">Are you sure you want to delete <strong>{{ offering.grade_level.name }} - {{ offering.subject.name }}</strong> for {{ offering.academic_year }}?</p>
+        </div>
+        <form method="post" class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-between">
+            {% csrf_token %}
+            <a href="{% url 'subjects:list' school_code=school_code %}" class="px-6 py-2 border border-gray-300 rounded text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</a>
+            <button type="submit" class="px-6 py-2 bg-red-600 text-white text-sm font-medium rounded hover:bg-red-700">Delete</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

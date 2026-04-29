@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete {{ school.name }} - {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h1 class="text-2xl font-bold text-gray-800">Delete {{ school.name }}</h1>
+            <p class="mt-2 text-sm text-gray-500">This action removes the school and all related tenant-owned records.</p>
+        </div>
+        <div class="p-6 space-y-4">
+            <div class="rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-700">
+                <p class="font-semibold">This cannot be undone.</p>
+                <p class="mt-1">Deleting this school will also remove its linked users, students, teachers, and school-owned records through the existing database relationships.</p>
+            </div>
+            <dl class="grid grid-cols-1 gap-3 text-sm text-gray-700">
+                <div class="flex justify-between gap-4">
+                    <dt>School Code</dt>
+                    <dd class="font-medium">{{ school.code }}</dd>
+                </div>
+                <div class="flex justify-between gap-4">
+                    <dt>Students</dt>
+                    <dd class="font-medium">{{ school.active_students }}</dd>
+                </div>
+                <div class="flex justify-between gap-4">
+                    <dt>Teachers</dt>
+                    <dd class="font-medium">{{ school.active_teachers }}</dd>
+                </div>
+                <div class="flex justify-between gap-4">
+                    <dt>Users</dt>
+                    <dd class="font-medium">{{ school.total_users }}</dd>
+                </div>
+            </dl>
+        </div>
+        <form method="post" class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex items-center justify-end gap-4">
+            {% csrf_token %}
+            <a href="{% url 'super_admin:schools' %}" class="text-sm font-medium text-gray-600 hover:text-gray-900">Cancel</a>
+            <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-lg text-sm font-medium transition">
+                Delete School
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

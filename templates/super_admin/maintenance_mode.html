@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}Maintenance Mode - {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="min-h-[70vh] flex items-center justify-center px-4">
+    <div class="max-w-xl w-full bg-white rounded-xl shadow p-8 text-center">
+        <div class="mx-auto mb-4 h-14 w-14 rounded-full bg-red-100 flex items-center justify-center">
+            <i class="fas fa-tools text-red-600 text-2xl"></i>
+        </div>
+        <h1 class="text-2xl font-bold text-gray-900">Maintenance in Progress</h1>
+        <p class="mt-4 text-sm leading-6 text-gray-600">{{ system_config.maintenance_message }}</p>
+        <p class="mt-6 text-xs uppercase tracking-wide text-gray-500">Support: {{ system_config.support_email }}</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block auth_content %}
+<main class="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+    <div class="max-w-xl w-full bg-white rounded-xl shadow p-8 text-center">
+        <div class="mx-auto mb-4 h-14 w-14 rounded-full bg-red-100 flex items-center justify-center">
+            <i class="fas fa-tools text-red-600 text-2xl"></i>
+        </div>
+        <h1 class="text-2xl font-bold text-gray-900">Maintenance in Progress</h1>
+        <p class="mt-4 text-sm leading-6 text-gray-600">{{ system_config.maintenance_message }}</p>
+        <p class="mt-6 text-xs uppercase tracking-wide text-gray-500">Support: {{ system_config.support_email }}</p>
+    </div>
+</main>
+{% endblock %}

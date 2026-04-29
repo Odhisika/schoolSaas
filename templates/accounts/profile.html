@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="bg-white border-b border-gray-200 px-6 py-4 mb-6">
+        <h1 class="text-2xl font-semibold text-gray-900">My Profile</h1>
+        <p class="mt-1 text-sm text-gray-500">View your account information</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Profile Info -->
+        <div class="lg:col-span-2 space-y-6">
+            <div class="bg-white border border-gray-200 rounded">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h2 class="text-lg font-medium text-gray-900">Personal Information</h2>
+                </div>
+                <div class="px-6 py-4">
+                    <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">Full Name</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ user.get_full_name|default:"Not set" }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">Email</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ user.email }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">Role</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ user.get_role_display }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">Phone</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ user.phone|default:"Not set" }}</dd>
+                        </div>
+                        {% if user.date_of_birth %}
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">Date of Birth</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ user.date_of_birth }}</dd>
+                        </div>
+                        {% endif %}
+                        {% if user.address %}
+                        <div class="md:col-span-2">
+                            <dt class="text-sm font-medium text-gray-500">Address</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ user.address }}</dd>
+                        </div>
+                        {% endif %}
+                    </dl>
+                </div>
+            </div>
+
+            {% if user.school %}
+            <div class="bg-white border border-gray-200 rounded">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h2 class="text-lg font-medium text-gray-900">School Information</h2>
+                </div>
+                <div class="px-6 py-4">
+                    <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">School</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ user.school.name }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">School Code</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ user.school.code }}</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Profile Actions -->
+        <div class="space-y-6">
+            <div class="bg-white border border-gray-200 rounded">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h2 class="text-lg font-medium text-gray-900">Profile Picture</h2>
+                </div>
+                <div class="px-6 py-4 text-center">
+                    {% if user.get_profile_picture_url %}
+                        <img src="{{ user.get_profile_picture_url }}" alt="{{ user.get_full_name }}" class="h-32 w-32 rounded-full object-cover mx-auto mb-4">
+                    {% else %}
+                        <div class="h-32 w-32 rounded-full bg-gray-200 flex items-center justify-center mx-auto mb-4">
+                            <span class="text-3xl font-medium text-gray-600">{{ user.first_name.0|default:'' }}{{ user.last_name.0|default:'' }}</span>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded">
+                <div class="px-6 py-4">
+                    <a href="{% url 'accounts:profile_edit' %}" class="flex items-center px-4 py-3 border border-gray-300 rounded hover:bg-gray-50 mb-3">
+                        <i class="fas fa-edit w-5 text-gray-400"></i>
+                        <span class="ml-3 text-sm font-medium text-gray-700">Edit Profile</span>
+                    </a>
+                    <a href="{% url 'accounts:password_change' %}" class="flex items-center px-4 py-3 border border-gray-300 rounded hover:bg-gray-50">
+                        <i class="fas fa-key w-5 text-gray-400"></i>
+                        <span class="ml-3 text-sm font-medium text-gray-700">Change Password</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
